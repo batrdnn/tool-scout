@@ -313,6 +313,12 @@ are. What changes is how well the skills are followed:
 - **Judgment.** Filtering the shortlist and the consent steps depend on the model following the
   skill closely. Smaller models may skip filters or name repos that aren't in the output; check
   each pick with `/tool-scout:check` before you act on it.
+- **Install and build refuse under a local model**, even with the
+  [experimental installer](#experimental-installer-off-by-default) on: their consent steps rely on
+  the model asking you before it confirms a plan. Building your own skill still works the safe way:
+  the draft is shown in chat for you to read and save yourself. `TOOL_SCOUT_LOCAL_MODEL=0`
+  does not lift the refusal (it only changes the output size); switch Claude Code back to a Claude
+  model to use the installer.
 
 The published evals use Claude models only. To measure your local model as the judge on the same
 personas and labels (the cache goes to a temp folder, not the repo):

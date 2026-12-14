@@ -38,3 +38,8 @@ test('it explains the automatic compact output, --compact and TOOL_SCOUT_LOCAL_M
 test('it shows how to measure a local model with npm run eval:local', () => {
   assert.match(section, /npm run eval:local -- --model/);
 });
+
+test('it says install and build refuse under a local model, and that TOOL_SCOUT_LOCAL_MODEL=0 does not lift it', () => {
+  assert.match(section, /install and build refuse/i);
+  assert.match(section, /does not lift/i);
+});
