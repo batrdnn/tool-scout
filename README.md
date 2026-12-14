@@ -291,6 +291,27 @@ Run directly in a terminal, the output has colors, boxes and aligned columns:
   sees escape codes. After the picks, Claude asks what to do next with each one: how to install it
   (manual steps), check it first, rate it, or mark it not interested.
 
+## Local models (Ollama)
+
+Tool Scout's scripts never call a model and need no API key. They read your local history and
+GitHub, and print JSON for Claude Code to read. So if you point Claude Code at a local model, for
+example through Ollama's Anthropic-compatible API (see Ollama's
+[Claude Code guide](https://docs.ollama.com/integrations/claude-code)), the scripts work as they
+are. What changes is how well the skills are followed:
+
+- **Context size.** A `/tool-scout:scout` run puts the skill (about 6k tokens) and the script's
+  output (about 8k tokens for 25 picks) on top of Claude Code's own prompt. Ollama's default
+  context is far smaller and cuts the rest off without an error. Give the model at least 64k:
+  `OLLAMA_CONTEXT_LENGTH=65536 ollama serve`, or `PARAMETER num_ctx 65536` in a Modelfile.
+- **Tool calling.** The skills run the script through Claude Code's Bash tool, so use a model that
+  handles tool calls well. Your profile is built from the tool calls in your history, so a model
+  that makes few of them gives you a thinner profile and weaker picks.
+- **Judgment.** Filtering the shortlist and the consent steps depend on the model following the
+  skill closely. Smaller models may skip filters or name repos that aren't in the output; check
+  each pick with `/tool-scout:check` before you act on it.
+
+Tool Scout's evals run only Claude models, so how well a given local model does is untested.
+
 ## FAQ
 
 ### What does it send, and what stays on my machine?
