@@ -21,3 +21,20 @@ export function localModel(env = process.env) {
 export function localNote(why, shown, total) {
   return `Local model (${why}): showing the top ${shown} of ${total} as compact JSON to save context. Set TOOL_SCOUT_LOCAL_MODEL=0 for the full list.`;
 }
+
+/**
+ * Install and build refuse under a local model, even with the experimental installer on: their consent
+ * flow relies on the model asking before it confirms a plan. TOOL_SCOUT_LOCAL_MODEL=0 does not lift
+ * this (it only changes output size); =1 turns it on.
+ */
+export function localModelGate(env = process.env) {
+  const r = localModel({ ANTHROPIC_BASE_URL: env.ANTHROPIC_BASE_URL, TOOL_SCOUT_LOCAL_MODEL: env.TOOL_SCOUT_LOCAL_MODEL === '1' ? '1' : undefined });
+  return { refuse: r.local, why: r.why };
+}
+
+export function localModelRefusal(what, why) {
+  return [
+    `Claude Code is running on a local model (${why}), so the experimental installer is off for it. Nothing was ${what}.`,
+    'Small local models are weaker at the consent steps (asking you before a plan is confirmed). Install or build by hand after reading the repo, or switch Claude Code back to a Claude model.',
+  ].join('\n');
+}

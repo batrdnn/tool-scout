@@ -82,7 +82,7 @@ import { runKickoff, formatKickoff, kickoffSummary } from './kickoff.mjs';
 import { seedStarter, startBackgroundRefresh, finishCrawl, starterNote } from './starter.mjs';
 import { privacyReport, formatPrivacy, pruneExpiredPlans } from './privacy.mjs';
 import { isExperimental, setExperimental, EXPERIMENTAL_WARNING, switchedOffMessage, withManualSteps } from './experimental.mjs';
-import { localModel, localNote, LOCAL_TOP } from './local-model.mjs';
+import { localModel, localNote, LOCAL_TOP, localModelGate, localModelRefusal } from './local-model.mjs';
 
 // Flags that never take a value, so `--plain owner/repo` keeps owner/repo as an argument.
 const BOOLEAN = new Set(['plain', 'json', 'open', 'plan', 'start', 'fresh', 'replace', 'rematch', 'summary']);
@@ -149,6 +149,14 @@ async function main() {
     if (!isExperimental(dataDir)) {
       const msg = switchedOffMessage(GATED[cmd]);
       if (opts.json) console.log(JSON.stringify({ ok: false, experimental: false, reason: `${msg.split('\n')[0]} The experimental installer is off by default.`, manual: 'Install by hand after reading the repo, and choose project scope.' }, null, 2));
+      else console.log(msg);
+      process.exitCode = 1;
+      return;
+    }
+    const gate = localModelGate(process.env);
+    if (gate.refuse) {
+      const msg = localModelRefusal(GATED[cmd], gate.why);
+      if (opts.json) console.log(JSON.stringify({ ok: false, experimental: true, localModel: true, reason: msg.split('\n')[0], manual: 'Install by hand after reading the repo, and choose project scope.' }, null, 2));
       else console.log(msg);
       process.exitCode = 1;
       return;
