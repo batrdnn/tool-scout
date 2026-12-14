@@ -300,8 +300,12 @@ example through Ollama's Anthropic-compatible API (see Ollama's
 are. What changes is how well the skills are followed:
 
 - **Context size.** A `/tool-scout:scout` run puts the skill (about 6k tokens) and the script's
-  output (about 8k tokens for 25 picks) on top of Claude Code's own prompt. Ollama's default
-  context is far smaller and cuts the rest off without an error. Give the model at least 64k:
+  output on top of Claude Code's own prompt. When `ANTHROPIC_BASE_URL` points at this machine,
+  `all` and `recommend` print only the top 12 picks, in the same order, as one-line JSON, and add a
+  note saying so: about 3k tokens instead of 8k for 25 picks. `--compact` does the same anywhere,
+  and `TOOL_SCOUT_LOCAL_MODEL=0` turns it off (`=1` turns it on for a local model behind another
+  address). Ollama's default context is still far smaller than one turn needs and cuts the rest
+  off without an error, so give the model at least 64k:
   `OLLAMA_CONTEXT_LENGTH=65536 ollama serve`, or `PARAMETER num_ctx 65536` in a Modelfile.
 - **Tool calling.** The skills run the script through Claude Code's Bash tool, so use a model that
   handles tool calls well. Your profile is built from the tool calls in your history, so a model
@@ -310,7 +314,15 @@ are. What changes is how well the skills are followed:
   skill closely. Smaller models may skip filters or name repos that aren't in the output; check
   each pick with `/tool-scout:check` before you act on it.
 
-Tool Scout's evals run only Claude models, so how well a given local model does is untested.
+The published evals use Claude models only. To measure your local model as the judge on the same
+personas and labels (the cache goes to a temp folder, not the repo):
+
+```bash
+ANTHROPIC_BASE_URL=http://localhost:11434 npm run eval:local -- --model qwen3-coder
+```
+
+Run it with the same environment Ollama's guide sets for Claude Code. Compare its e2e p@3 and p@5
+with `npm run eval:e2e`.
 
 ## FAQ
 

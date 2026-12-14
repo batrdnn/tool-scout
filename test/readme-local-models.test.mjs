@@ -28,3 +28,13 @@ test('it says the skills need tool calling and that the evals use Claude, not lo
   assert.match(section, /eval/i);
   assert.match(section, /https:\/\/docs\.ollama\.com\//);
 });
+
+test('it explains the automatic compact output, --compact and TOOL_SCOUT_LOCAL_MODEL', () => {
+  assert.match(section, /--compact/);
+  assert.match(section, /TOOL_SCOUT_LOCAL_MODEL=0/);
+  assert.match(section, /top 12/);
+});
+
+test('it shows how to measure a local model with npm run eval:local', () => {
+  assert.match(section, /npm run eval:local -- --model/);
+});
