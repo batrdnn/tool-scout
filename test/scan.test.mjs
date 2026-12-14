@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { scanText, pickFiles, applyFlags, scanRepo, explainedHostsOf } from '../scripts/lib/scan.mjs';
 import { createClient } from '../scripts/lib/github.mjs';
 import { mockFetch } from './helpers.mjs';
+import { skillNames } from './skill-dirs.mjs';
 
 const ids = (flags) => flags.map((f) => `${f.id}:${f.severity}`).sort();
 
@@ -88,7 +89,7 @@ test("Tool Scout's own README, SKILL.md and scripts raise nothing above low (REA
   const fs = await import('node:fs');
   const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
   const explained = explainedHostsOf(read('README.md'));
-  const files = [['README.md', 'readme'], ...fs.readdirSync(new URL('../skills/', import.meta.url)).map((d) => [`skills/${d}/SKILL.md`, 'skill']), ['scripts/scout.mjs', 'script'], ['package.json', 'package'],
+  const files = [['README.md', 'readme'], ...skillNames().map((d) => [`skills/${d}/SKILL.md`, 'skill']), ['scripts/scout.mjs', 'script'], ['package.json', 'package'],
     ...fs.readdirSync(new URL('../scripts/lib/', import.meta.url)).map((f) => [`scripts/lib/${f}`, 'script'])];
   for (const [f, role] of files) assert.deepEqual(scanText(read(f), { file: f, role, explainedHosts: explained }).filter((x) => x.severity !== 'low'), [], f);
 });

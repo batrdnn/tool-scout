@@ -10,9 +10,10 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { judgeInstructions } from './eval/e2e.mjs';
 import { fileURLToPath } from 'node:url';
+import { skillNames } from './skill-dirs.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const skills = Object.fromEntries(fs.readdirSync(path.join(ROOT, 'skills')).map((d) => [d, fs.readFileSync(path.join(ROOT, 'skills', d, 'SKILL.md'), 'utf8')]));
+const skills = Object.fromEntries(skillNames().map((d) => [d, fs.readFileSync(path.join(ROOT, 'skills', d, 'SKILL.md'), 'utf8')]));
 
 /** Every full script call (`node … scout.mjs …`) in a skill's code blocks and inline code. */
 const scriptCalls = (md) => [...md.matchAll(/node "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/scout\.mjs"[^\n`]*/g)].map((m) => m[0]);

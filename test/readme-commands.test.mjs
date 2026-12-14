@@ -7,13 +7,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { skillNames } from './skill-dirs.mjs';
 
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const README = read('README.md');
 const CLI = read('scripts/lib/cli.mjs');
 const SCOUT = fileURLToPath(new URL('../scripts/scout.mjs', import.meta.url));
 const section = (name) => README.split(/^## /m).find((s) => s.startsWith(name)) || '';
-const skills = Object.fromEntries(fs.readdirSync(new URL('../skills', import.meta.url))
+const skills = Object.fromEntries(skillNames()
   .map((d) => [d, read(`skills/${d}/SKILL.md`)]));
 const tableRows = (md) => md.split('\n').filter((l) => /^\|/.test(l) && !/^\|[-| ]+\|$/.test(l)).slice(1)
   .map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
