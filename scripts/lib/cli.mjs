@@ -43,6 +43,8 @@
 //
 // Common: --data DIR (default $SCOUT_DATA, else the installed plugin's folder under
 //         ~/.claude/plugins/data/tool-scout-*, else ~/.tool-scout), --home DIR (default ~)
+//         --compact (all, recommend --json): top 12 as one-line JSON; automatic when ANTHROPIC_BASE_URL is
+//         on this machine (a local model), off with TOOL_SCOUT_LOCAL_MODEL=0
 //         --plain: plain text even in a terminal. Run directly in a terminal (stdout is a TTY),
 //         output is pretty: colors (off with NO_COLOR), boxes and aligned columns, ASCII when the
 //         locale has no Unicode. Pipes, Claude Code and --json always get plain text or JSON.
@@ -80,6 +82,7 @@ import { runKickoff, formatKickoff, kickoffSummary } from './kickoff.mjs';
 import { seedStarter, startBackgroundRefresh, finishCrawl, starterNote } from './starter.mjs';
 import { privacyReport, formatPrivacy, pruneExpiredPlans } from './privacy.mjs';
 import { isExperimental, setExperimental, EXPERIMENTAL_WARNING, switchedOffMessage, withManualSteps } from './experimental.mjs';
+import { localModel, localNote, LOCAL_TOP } from './local-model.mjs';
 
 // Flags that never take a value, so `--plain owner/repo` keeps owner/repo as an argument.
 const BOOLEAN = new Set(['plain', 'json', 'open', 'plan', 'start', 'fresh', 'replace', 'rematch', 'summary']);
@@ -203,11 +206,14 @@ async function main() {
       const notes = [...catalogNotes];
       if (limitedHistory) notes.push(`Limited history: ${p.sessions} session${p.sessions === 1 ? '' : 's'} in the last ${p.windowDays} days (under ${LIMITED}), so these picks rest on little evidence.`);
       if (recs.thinOmitted) notes.push(`${recs.thinOmitted} match${recs.thinOmitted === 1 ? '' : 'es'} left out: they rest on a topic seen in a single session, with no friction.`);
+      // A model on this machine has little context: show fewer picks, same order, compact (local-model.mjs).
+      const lm = opts.compact ? { local: true, why: '--compact' } : localModel(process.env);
+      if (lm.local && opts.json && recs.length > LOCAL_TOP) notes.push(localNote(lm.why, LOCAL_TOP, recs.length));
       const out = { generatedAt: new Date().toISOString(), catalogUpdatedAt: cat.updatedAt, catalogSize: Object.keys(cat.repos).length, dismissedCount: dismissed.size, limitedHistory, notes, profile: { sessions: p.sessions, projects: p.projects, excludedProjects: p.excludedProjects || 0, topics: p.topics, topicWeights: p.topicWeights, topicSources: p.topicSources, friction: p.friction, languages: p.languages, repeatedCommands: p.repeatedCommands, installed: p.installed.names }, recommendations: recs };
       // Library names stay in profile.json only: the saved copy says "one of your libraries".
       const redact = (r) => { const { stackEvidence, stackNote, ...rest } = r; return stackEvidence ? { ...rest, stackMatch: stackEvidence.length } : rest; };
       writeJSON('last-recommendations.json', { ...out, recommendations: recs.map(redact) });
-      if (opts.json) console.log(JSON.stringify(out, null, 2));
+      if (opts.json) console.log(lm.local ? JSON.stringify({ ...out, recommendations: recs.slice(0, LOCAL_TOP) }) : JSON.stringify(out, null, 2));
       else {
         const show = { dataLine: dataLine(), profilePath: profilePath(), withProfile: cmd === 'all' };
         console.log(style.pretty ? prettyAll(p, notes, recs, show, P) : formatAll(p, notes, recs, show));
